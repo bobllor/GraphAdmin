@@ -123,7 +123,7 @@ function Get-GAEntraGroup{
         $requests += $requestBody
     }
 
-    $requestsToInvoke = Create-BatchRequestCollection -Collection $requests
+    $requestsToInvoke = New-BatchRequestCollection -Collection $requests
     $responses = Invoke-Batch -Requests $requestsToInvoke
 
     $groupObject = [PSCustomObject]@{

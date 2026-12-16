@@ -56,7 +56,7 @@ function Set-GAEntraUserType{
         }
     }
 
-    $batchReqCollection = Create-BatchRequestCollection -Collection $requestBodies
+    $batchReqCollection = New-BatchRequestCollection -Collection $requestBodies
     $responses = Invoke-Batch -Requests $batchReqCollection
 
     # TODO: add proper output response

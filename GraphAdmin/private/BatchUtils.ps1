@@ -1,4 +1,4 @@
-function Create-BatchRequestCollection{
+function New-BatchRequestCollection{
     <#
         .DESCRIPTION
             Creates a collection of batch requests.
