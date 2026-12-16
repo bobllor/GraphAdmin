@@ -8,6 +8,10 @@ function Get-SupportedEntraLicenses{
 
         .PARAMETER IncludePlans
             Includes the plans for each license.
+        
+        .NOTES
+            Author: Tri Nguyen
+            Date: December 16th, 2026
     #>
 
     param(
