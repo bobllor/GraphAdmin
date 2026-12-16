@@ -1,4 +1,4 @@
-function Remove-GAEntraUserLicense{
+function Remove-EntraUserLicense{
     <#
         .SYNOPSIS
             Removes licenses from a user.
@@ -35,7 +35,7 @@ function Remove-GAEntraUserLicense{
     $privatePath = Split-Path -Path "$PSScriptRoot" -Parent | Split-Path -Parent | Join-Path -ChildPath "private"
     get-childitem -path "$privatePath\*.ps1" | % { . $_.FullName }
 
-    $licenseTable = Get-Content -Raw "$privatePath\data\$GAEntraLicensesJson" | ConvertFrom-Json -AsHashTable
+    $licenseTable = Get-Content -Raw "$privatePath\data\$EntraLicensesJson" | ConvertFrom-Json -AsHashTable
 
     $keys = [PSCustomObject]@{
         SkuId = "skuId"

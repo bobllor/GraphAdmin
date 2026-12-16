@@ -1,4 +1,4 @@
-function Set-GAEntraUserType{
+function Set-EntraUserType{
     <#
         .DESCRIPTION
             Sets the user type of entra ID users to a Guest or Member. 

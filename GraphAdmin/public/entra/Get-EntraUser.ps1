@@ -1,4 +1,4 @@
-function Get-GAEntraUser{
+function Get-EntraUser{
     <#
         .SYNOPSIS
             Retrieves active or deleted users from Entra ID.
@@ -45,15 +45,15 @@ function Get-GAEntraUser{
             By default UPN is used.
         
         .EXAMPLE
-            Get-GAEntraUser -Identifier "user1@contoso.com" -Filter UPN
+            Get-EntraUser -Identifier "user1@contoso.com" -Filter UPN
             Searches for a user (user1) in the active directory.
         
         .EXAMPLE
-            Get-GAEntraUser -Identifier "user1@contoso.com","user2@contoso.com" -Filter UPN
+            Get-EntraUser -Identifier "user1@contoso.com","user2@contoso.com" -Filter UPN
             Searches for two users (user1, user2) in the active directory.
         
         .EXAMPLE
-            Get-GAEntraUser -Identifier "<UUID>","<UUID>" -Filter ObjectID -Directory Deleted
+            Get-EntraUser -Identifier "<UUID>","<UUID>" -Filter ObjectID -Directory Deleted
             Searches for two users based on their object ID in the deleted directory.
 
         .NOTES

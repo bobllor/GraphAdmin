@@ -1,4 +1,4 @@
-function Get-GAEntraUserGroup{
+function Get-EntraUserGroup{
     <#
         .SYNOPSIS
             Retrieves the group information of a user. 
