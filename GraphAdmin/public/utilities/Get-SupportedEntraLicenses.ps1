@@ -1,4 +1,4 @@
-function Get-GAEntraLicenses{
+function Get-SupportedEntraLicenses{
     <#
         .DESCRIPTION
             Retrieves the available Entra licenses for GraphAdmin.
