@@ -59,7 +59,6 @@ function Get-GAEntraGroup{
         $isMicrosoftGraphUser = $true
     }
 
-    $batchUrl = 'https://graph.microsoft.com/v1.0/$batch'
     $apiType = "memberOf"
 
     $collection = $null
