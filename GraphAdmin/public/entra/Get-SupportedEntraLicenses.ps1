@@ -17,7 +17,7 @@ function Get-SupportedEntraLicenses{
     $privatePath = Split-Path -Path "$PSScriptRoot" -Parent | Split-Path -Parent | Join-Path -ChildPath "private"
     get-childitem -path "$privatePath\*.ps1" | % { . $_.FullName }
 
-    $licenses = Get-Content -Raw "$privatePath\data\$GAEntraLicensesJson" | ConvertFrom-Json -Depth 100 -AsHashTable
+    $licenses = Get-Content -Raw "$privatePath\data\$EntraLicensesJson" | ConvertFrom-Json -Depth 100 -AsHashTable
 
     $availableLicenses = @()
 
