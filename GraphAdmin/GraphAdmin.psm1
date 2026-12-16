@@ -1,0 +1,1 @@
+Get-childitem -path "$PSScriptRoot\public\*.ps1" -recurse | % { . $_.fullname }
