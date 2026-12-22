@@ -78,7 +78,6 @@ function Add-EntraUserLicense{
         foreach($plan in $DisabledPlans){
             if($plan -notin $LicensePlans){
                 $errors += [PSCustomObject]@{
-                    License = $License
                     ValidPlans = $LicensePlans
                     InvalidPlan = $plan
                     Reason = "The service plan does not exist"
