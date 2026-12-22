@@ -10,7 +10,7 @@ function Add-EntraUserLicense{
             The official Microsoft product name of the product to be licensed. 
             This must match what Microsoft officially uses. 
             
-            This is a required value and is case sensitive.
+            This is a required value and is case insensitive.
 
             For example, "Exchange Online (Plan 1)" is the official product name.
 
@@ -23,7 +23,7 @@ function Add-EntraUserLicense{
             Microsoft name of the service plans for the license. If a name does not match an existing
             plan, it will abort the operation.
 
-            This is not required and is case sensitive.
+            This is not required and is case insensitive.
 
             For example, "To-Do (Plan 1)" is the official product name of the plan that is
             under the "Exchange Online (Plan 1)" license.
@@ -47,31 +47,13 @@ function Add-EntraUserLicense{
         [string[]] $DisabledPlans
     )
 
-    $privatePath = Split-Path -Path "$PSScriptRoot" -Parent | Split-Path -Parent | Join-Path -ChildPath "private"
-    get-childitem -path "$privatePath\*.ps1" | % { . $_.FullName }
-
-    $licenseTable = Get-Content -Raw "$privatePath\data\$EntraLicensesJson" | ConvertFrom-Json -AsHashTable
+    $PrivatePath = Split-Path -Path "$PSScriptRoot" -Parent | Split-Path -Parent | Join-Path -ChildPath "private"
+    get-childitem -path "$PrivatePath\*.ps1" | % { . $_.FullName }
+    $CsvPath = Join-Path -Path "$privatePath" -ChildPath "data\$EntraLicensesCsv"
 
     $keys = [PSCustomObject]@{
         ServicePlans = "servicePlans"
         SkuId = "skuId"
-    }
-
-    <# FUNCTIONS #>
-    function Test-License{
-        <#
-            .DESCRIPTION
-                Checks if the given product name exists in the product table for the license.
-            
-            .OUTPUTS
-                Boolean
-        #>
-
-        if(-not ($licenseTable.ContainsKey($License))){
-            return $false
-        }
-
-        return $true
     }
 
     function Test-DisabledPlans{
@@ -86,18 +68,18 @@ function Add-EntraUserLicense{
             .OUTPUTS
                 System.Management.Automation.PSCustomObject[]
         #>
-
-        # NOTE: the plan must exist beforehand.
-        # ensure Test-License is called prior to this call
-        $productPlans = $licenseTable[$License][$keys.ServicePlans]
+        param(
+            [Parameter(Mandatory)]
+            [string[]] $LicensePlans
+        )
 
         $errors = @()
 
-        foreach($plan in $disabledPlans){
-            if(-not ($productPlans.ContainsKey($plan))){
+        foreach($plan in $DisabledPlans){
+            if($plan -notin $LicensePlans){
                 $errors += [PSCustomObject]@{
                     License = $License
-                    ValidPlans = $productPlans
+                    ValidPlans = $LicensePlans
                     InvalidPlan = $plan
                     Reason = "The service plan does not exist"
                 }
@@ -108,24 +90,29 @@ function Add-EntraUserLicense{
     }
 
     <# MAIN #>
-    if(-not (Test-License)){
-        write-error "The license '$License' does not exist"
+    $licenseData = $null
+    try{
+        $licenseData = Get-CsvEntraLicense -CsvPath $CsvPath -ProductName $License
+    }catch{
+        write-error "$($_.Exception.Message)"
         write-error "To view supported licenses, run Get-SupportedEntraLicenses"
         return
     }
 
-    $disabledPlansErrors = Test-DisabledPlans 
+    # TODO: add support for sku part number and sku IDs
+    $disabledPlansErrors = Test-DisabledPlans -LicensePlans $licenseData.servicePlans.displayName
     if($disabledPlansErrors.length -gt 0){
         write-error "An invalid plan was found in disabled plans"
         return $disabledPlansErrors
     }
 
-    $product = $licenseTable[$License]
-    $productPlans = $product[$keys.ServicePlans]
+    $licenseServicePlans = $licenseData.servicePlans
 
     $plansToDisable = @()
     foreach($plan in $DisabledPlans){
-        $plansToDisable += $productPlans[$plan]
+        # TODO: look into if -like or -eq should be used, depending on what is done in the future
+        $serviceLicense = $licenseServicePlans | where {$_.displayName -like "$plan"}
+        $plansToDisable += $serviceLicense.skuId
     }
 
     $requestBodies = @()
@@ -138,7 +125,7 @@ function Add-EntraUserLicense{
 
         $assignedLicense = @{
             disabledPlans = $plansToDisable
-            skuId = $product[$keys.SkuId]
+            skuId = $licenseData.skuId
         }
 
         $body.addLicenses += $assignedLicense
@@ -155,7 +142,7 @@ function Add-EntraUserLicense{
 
         $requestBodies += $request
     }
-
+    
     $batchRequests = New-BatchRequestCollection -Collection $requestBodies
     # TODO: format into proper output
     $responses = Invoke-Batch -Requests $batchRequests
