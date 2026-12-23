@@ -49,12 +49,9 @@ function Add-EntraUserLicense{
 
     $PrivatePath = Split-Path -Path "$PSScriptRoot" -Parent | Split-Path -Parent | Join-Path -ChildPath "private"
     get-childitem -path "$PrivatePath\*.ps1" | % { . $_.FullName }
-    $CsvPath = Join-Path -Path "$privatePath" -ChildPath "data\$EntraLicensesCsv"
+    $constants = Import-PowerShellDataFile -Path "$PriavtePath\data\ModuleConstants.psd1"
 
-    $keys = [PSCustomObject]@{
-        ServicePlans = "servicePlans"
-        SkuId = "skuId"
-    }
+    $CsvPath = Join-Path -Path "$privatePath" -ChildPath "data\$($constants.EntraLicensesCsvFile)"
 
     function Test-DisabledPlans{
         <#
