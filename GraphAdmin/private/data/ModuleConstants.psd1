@@ -1,0 +1,3 @@
+@{
+    EntraLicensesCsvFile = "entra-licenses.csv"
+}
