@@ -32,56 +32,37 @@ function Remove-EntraUserLicense{
         [string[]] $Licenses
     )
 
-    $privatePath = Split-Path -Path "$PSScriptRoot" -Parent | Split-Path -Parent | Join-Path -ChildPath "private"
-    get-childitem -path "$privatePath\*.ps1" | % { . $_.FullName }
+    $PrivatePath = Split-Path -Path "$PSScriptRoot" -Parent | Split-Path -Parent | Join-Path -ChildPath "private"
+    get-childitem -path "$PrivatePath\*.ps1" | % { . $_.FullName }
+    $constants = Import-PowerShellDataFile -Path "$PrivatePath\data\ModuleConstants.psd1"
 
-    $licenseTable = Get-Content -Raw "$privatePath\data\$EntraLicensesJson" | ConvertFrom-Json -AsHashTable
-
-    $keys = [PSCustomObject]@{
-        SkuId = "skuId"
-    }
-
-    <# FUNCTIONS #>
-    function Test-License{
-        <#
-            .DESCRIPTION
-                Checks if the all given licenses exists in the product table.
-            
-            .OUTPUTS
-                System.Management.Automation.PSCustomObject[]
-        #>
-
-        $errors = @()
-
-        foreach($license in $Licenses){
-            if(-not ($licenseTable.ContainsKey($license))){
-                $errors += [PSCustomObject]@{
-                    InvalidLicense = $license
-                }
-            }
-        }
-
-        return $errors
-    }
+    $CsvPath = Join-Path -Path "$privatePath" -ChildPath "data\$($constants.EntraLicensesCsvFile)"
 
     <# MAIN #>
-    $licenseErrors = Test-License
-    if($licenseErrors.length -gt 0){
-        write-error "Invalid licenses were found in the Licenses collection"
-        write-error "To view supported licenses, run Get-SupportedEntraLicenses"
-        write-output $licenseErrors
-        return
+    $removeLicenses = @()
+    $licenseErrors = @()
+
+    foreach($licenseName in $Licenses){
+        try{
+            # TODO: look into support for sku ID or sku part number in the future
+            $licenseObj = Get-CsvEntraLicense -CsvPath "$CsvPath" -ProductName "$licenseName"
+
+            $removeLicenses += $licenseObj.skuId
+        }catch{
+            $failedObj = [PSCustomObject]@{
+                FailedLicense = $licenseName 
+                Reason = $_.Exception.Message
+            }
+
+            $licenseErrors += $failedObj
+        }
     }
 
-    $removeLicenses = @()
-    foreach($license in $Licenses){
-        $product = $licenseTable[$License]
-        
-        $removeLicenses += $licenseTable[$license][$keys.SkuId]
+    if($licenseErrors.length -gt 0){
+        return $licenseErrors
     }
 
     $requestBodies = @()
-
     foreach($user in $UserId){
         $body = [PSCustomObject]@{
             AddLicenses = @() # not used here but is still required in the body
