@@ -49,7 +49,7 @@ function Add-EntraUserLicense{
 
     $PrivatePath = Split-Path -Path "$PSScriptRoot" -Parent | Split-Path -Parent | Join-Path -ChildPath "private"
     get-childitem -path "$PrivatePath\*.ps1" | % { . $_.FullName }
-    $constants = Import-PowerShellDataFile -Path "$PriavtePath\data\ModuleConstants.psd1"
+    $constants = Import-PowerShellDataFile -Path "$PrivatePath\data\ModuleConstants.psd1"
 
     $CsvPath = Join-Path -Path "$privatePath" -ChildPath "data\$($constants.EntraLicensesCsvFile)"
 
