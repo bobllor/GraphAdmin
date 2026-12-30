@@ -92,3 +92,92 @@ function Invoke-Batch{
 
     return $responses
 }
+
+function ConvertFrom-BatchResponse{
+    <#
+        .DESCRIPTION
+            Converts a batch response into a PSCustomObject of successful and failed responses
+            collection.
+
+            The successful response structure:
+                - Id (ID of the request for the response)
+                - Value (Return value of the request)
+            
+            The error response structure:
+                - Id (ID of the request for the response)
+                - Status (request HTTP status code)
+                - ErrorCode
+                - ErrorMessage
+                - ErrorInfo (metadata info of the error)
+
+        .OUTPUTS
+            System.Management.Automation.PSCustomObject
+
+        .PARAMETER BatchResponse
+            The collection of responses from the batch request. This would be the
+            "responses" array from the batch response.
+
+            Each response of the batch response is expected to have the following structure,
+            depending on if the response is successful or had failed:
+                - Responses
+                    - id
+                    - status
+                    - body
+                        - value
+                - Errors
+                    - id
+                    - status
+                    - body
+                        - error
+                            - code
+                            - message
+                            - innerError
+                                - date
+                                - request-id
+                                - client-request-id
+        
+        .PARAMETER SuccessCodes
+            An integer collection that indicates a response that is successful.
+
+            By default the collection includes the status code 200.
+    #>
+    param(
+        [Parameter(Mandatory)]
+        [object[]] $BatchResponse,
+
+        [ValidateNotNullOrEmpty()]
+        [int[]] $SuccessCodes = @(200)
+    )
+
+    $batchRes = [PSCustomObject]@{
+        Responses = @()
+        Errors = @()
+    }
+
+    # TODO: validate batch response structure
+
+    foreach($res in $batchResponse){
+        if($res.Status -in $SuccessCodes){
+            $responseObj = [PSCustomObject]@{
+                Id = $res.Id
+                Value = $res.Body.Value
+            }
+
+            $batchRes.Responses += $responseObj
+        }else{
+            $errBody = $res.Body.Error
+
+            $errorObj = [PSCustomObject]@{
+                Id = $res.Id
+                Status = $res.Status
+                ErrorCode = $errBody.Code
+                ErrorMessage = $errBody.Message
+                ErrorInfo = $errBody.innerError
+            }
+
+            $batchRes.Errors += $errorObj
+        }
+    }
+
+    return $batchRes
+}
