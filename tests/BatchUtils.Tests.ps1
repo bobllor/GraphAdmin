@@ -1,4 +1,3 @@
-
 Describe "ConvertFrom-BatchResponse"{
     BeforeAll {
         $File = "BatchUtils.ps1"
@@ -77,7 +76,7 @@ Describe "ConvertFrom-BatchResponse"{
                 }
             )
 
-            ConvertFrom-BatchResponse -BatchResponse $responses
+            return ConvertFrom-BatchResponse -BatchResponse $responses
         }
     }
 
@@ -98,5 +97,37 @@ Describe "ConvertFrom-BatchResponse"{
         $res.Errors.length | Should-Be 2
         $res.Errors.Status | Should-ContainCollection $statusErrors
         $res.Errors.ErrorMessage | Should-ContainCollection $errorMsgs
+    }
+}
+
+Describe "New-BatchRequestCollection"{
+    BeforeAll{
+        $File = "BatchUtils.ps1"
+        Split-Path -Path "$PSScriptRoot" -Parent | `
+            Join-Path -ChildPath "GraphAdmin\private\$File" | `
+            Get-ChildItem | % { . $_.FullName }
+        
+        function New-BatchRequestCollectionTest{
+            $collection = @()
+            $CollLength = 40
+
+            for($i = 0; $i -lt $CollLength; $i++){
+                $collection += "$i"
+            }
+
+            $batchRequests = New-BatchRequestCollection -Collection $collection
+
+            return $batchRequests
+        }
+    }
+
+    It "Batch request collection build"{
+        $coll = New-BatchRequestCollectionTest
+        $ExpectedReqLength = 2
+        $ExpectedCollLength = 20
+
+        $coll.length | Should-Be $ExpectedReqLength
+        $coll[0].requests.length | Should-Be $ExpectedCollLength
+        $coll[1].requests.length | Should-Be $ExpectedCollLength
     }
 }
