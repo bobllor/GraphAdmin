@@ -84,7 +84,8 @@ function Remove-EntraUserLicense{
 
     $batchRequests = New-BatchRequestCollection -Collection $requestBodies
     # TODO: format into proper output
-    $responses = Invoke-Batch -Requests $batchRequests
+    $batchRes = Invoke-Batch -Requests $batchRequests
+    $responses = ConvertFrom-BatchResponse -BatchResponse $batchRes
 
     return $responses
 }
