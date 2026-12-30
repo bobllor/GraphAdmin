@@ -101,7 +101,8 @@ function ConvertFrom-BatchResponse{
 
             The successful response structure:
                 - Id (ID of the request for the response)
-                - Value (Return value of the request)
+                - Status (request HTTP status code)
+                - Body (Return value of the request)
             
             The error response structure:
                 - Id (ID of the request for the response)
@@ -123,7 +124,6 @@ function ConvertFrom-BatchResponse{
                     - id
                     - status
                     - body
-                        - value
                 - Errors
                     - id
                     - status
@@ -160,7 +160,8 @@ function ConvertFrom-BatchResponse{
         if($res.Status -in $SuccessCodes){
             $responseObj = [PSCustomObject]@{
                 Id = $res.Id
-                Value = $res.Body.Value
+                Status = $res.Status
+                Body = $res.Body
             }
 
             $batchRes.Responses += $responseObj
