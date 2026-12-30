@@ -141,7 +141,8 @@ function Add-EntraUserLicense{
     
     $batchRequests = New-BatchRequestCollection -Collection $requestBodies
     # TODO: format into proper output
-    $responses = Invoke-Batch -Requests $batchRequests
+    $batchRes = Invoke-Batch -Requests $batchRequests
+    $responses = ConvertFrom-BatchResponse -BatchResponse $batchRes -SuccessCodes @(200, 203, 204)
 
     return $responses
 }
